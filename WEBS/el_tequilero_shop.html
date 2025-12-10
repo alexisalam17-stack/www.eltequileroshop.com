@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Tequilero Shop | Vinos y Licores Exclusivos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- VARIABLES CSS & RESET --- */
+        :root {
+            --bg-color: #0a0a0a;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --sidebar-bg: #111111;
+            --gold-primary: #D4AF37;
+            --gold-hover: #F2D06B;
+            --text-white: #ffffff;
+            --text-grey: #b3b3b3;
+            --font-title: 'Playfair Display', serif;
+            --font-body: 'Lato', sans-serif;
+            --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-white);
+            font-family: var(--font-body);
+            background-image: radial-gradient(circle at 50% 0%, #1f1f1f 0%, #0a0a0a 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- HEADER --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2rem 5%;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+            position: sticky;
+            top: 0;
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+        }
+
+        .logo {
+            font-family: var(--font-title);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-white);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .logo span {
+            color: var(--gold-primary);
+        }
+
+        .cart-container {
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .cart-container:hover {
+            color: var(--gold-primary);
+        }
+
+        .cart-icon {
+            font-size: 1.5rem;
+            color: var(--gold-primary);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            background-color: #fff;
+            color: #000;
+            font-size: 0.75rem;
+            font-weight: bold;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- SIDEBAR CARRITO --- */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            /* Oculto inicialmente */
+            width: 400px;
+            max-width: 100%;
+            height: 100vh;
+            background-color: var(--sidebar-bg);
+            border-left: 1px solid rgba(212, 175, 55, 0.3);
+            z-index: 2000;
+            transition: right 0.4s ease;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.8);
+        }
+
+        .cart-sidebar.open {
+            right: 0;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .cart-header h2 {
+            font-family: var(--font-title);
+            color: var(--gold-primary);
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            color: var(--text-white);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .cart-items {
+            flex-grow: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Estilo item individual carrito */
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .cart-item img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+        }
+
+        .cart-item-details {
+            flex-grow: 1;
+        }
+
+        .cart-item-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--text-white);
+        }
+
+        .cart-item-price {
+            color: var(--gold-primary);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .cart-item-remove {
+            color: #ff4d4d;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-top: 5px;
+            text-decoration: underline;
+        }
+
+        .cart-footer {
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        /* Botones de WhatsApp */
+        .checkout-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: var(--gold-primary);
+            color: black;
+            padding: 15px;
+            border: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            font-family: var(--font-body);
+            letter-spacing: 1px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .checkout-btn:hover {
+            background: var(--gold-hover);
+        }
+
+        .checkout-btn.secondary {
+            background: transparent;
+            border: 1px solid var(--gold-primary);
+            color: var(--gold-primary);
+        }
+
+        .checkout-btn.secondary:hover {
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1500;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            backdrop-filter: blur(3px);
+        }
+
+        .cart-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* --- FILTERS --- */
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            padding: 3rem 0;
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-grey);
+            padding: 0.8rem 2rem;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: var(--transition);
+            border-radius: 2px;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            border-color: var(--gold-primary);
+            color: var(--gold-primary);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.1);
+        }
+
+        /* --- PRODUCT GRID --- */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 5% 5rem 5%;
+            flex: 1;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2.5rem;
+        }
+
+        /* --- PRODUCT CARD (Glassmorphism) --- */
+        .product-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: rgba(212, 175, 55, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .product-image-container {
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        /* Efecto de luz detrás de la botella */
+        .product-image-container::after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.2) 0%, transparent 70%);
+            opacity: 0;
+            transition: var(--transition);
+            z-index: 0;
+        }
+
+        .product-card:hover .product-image-container::after {
+            opacity: 1;
+            transform: scale(1.5);
+        }
+
+        .product-img {
+            max-height: 100%;
+            max-width: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 10px 10px rgba(0, 0, 0, 0.5));
+            z-index: 1;
+            transition: var(--transition);
+        }
+
+        .product-card:hover .product-img {
+            transform: scale(1.05);
+        }
+
+        .product-category {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gold-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .product-title {
+            font-family: var(--font-title);
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            font-weight: 400;
+            color: var(--text-white);
+            height: 3.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-detail {
+            font-size: 0.85rem;
+            color: var(--text-grey);
+            margin-bottom: 1rem;
+            font-style: italic;
+        }
+
+        .product-meta {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: #777;
+            margin-bottom: 1.5rem;
+        }
+
+        .price {
+            font-family: var(--font-body);
+            font-size: 1.4rem;
+            font-weight: 300;
+            color: var(--text-white);
+            margin-bottom: 1.5rem;
+        }
+
+        .add-btn {
+            background: transparent;
+            border: 1px solid var(--gold-primary);
+            color: var(--gold-primary);
+            width: 100%;
+            padding: 1rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .add-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--gold-primary);
+            transition: var(--transition);
+            z-index: -1;
+        }
+
+        .product-card:hover .add-btn {
+            background: var(--gold-primary);
+            color: #000;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+        }
+
+        /* --- NOTIFICACIÓN (TOAST) --- */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: var(--gold-primary);
+            color: #000;
+            text-align: center;
+            border-radius: 2px;
+            padding: 16px;
+            position: fixed;
+            z-index: 2500;
+            right: 30px;
+            bottom: 30px;
+            font-size: 17px;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 50px;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: #000;
+            border-top: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 3rem 5%;
+            text-align: center;
+            margin-top: auto;
+        }
+
+        .footer-title {
+            font-family: var(--font-title);
+            color: var(--gold-primary);
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .footer-phone {
+            color: var(--text-white);
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-phone i {
+            color: var(--gold-primary);
+        }
+
+        .footer-phone:hover {
+            color: var(--gold-primary);
+            transform: translateX(5px);
+        }
+
+        .copyright {
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">El Tequilero <span>Shop</span></div>
+        <div class="cart-container" onclick="toggleCart()">
+            <span style="font-size: 0.9rem; margin-right: 5px;">CARRITO</span>
+            <i class="fas fa-shopping-bag cart-icon"></i>
+            <div class="cart-count" id="cart-count">0</div>
+        </div>
+    </header>
+    <div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+
+    <div class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-header">
+            <h2>Tu Selección</h2>
+            <button class="close-cart" onclick="toggleCart()">&times;</button>
+        </div>
+        <div class="cart-items" id="cart-items-container">
+            <p style="text-align:center; color:#555; margin-top: 2rem;">Tu carrito está vacío</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cart-total-price">$0.00</span>
+            </div>
+            <div class="checkout-actions">
+                <button class="checkout-btn" onclick="checkout('3411163548')">
+                    <i class="fab fa-whatsapp"></i> Pedir con Agente 1
+                </button>
+                <button class="checkout-btn secondary" onclick="checkout('3411725513')">
+                    <i class="fab fa-whatsapp"></i> Pedir con Agente 2
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <main class="container">
+        <div class="filters">
+            <button class="filter-btn active" onclick="filterProducts('all')">Todos</button>
+            <button class="filter-btn" onclick="filterProducts('Tequila')">Tequila</button>
+            <button class="filter-btn" onclick="filterProducts('Whisky')">Whisky</button>
+        </div>
+        <div id="product-grid" class="product-grid">
+        </div>
+    </main>
+    <div id="toast"><i class="fas fa-check-circle"></i> Producto agregado</div>
+    <footer>
+        <h3 class="footer-title">Contáctanos</h3>
+        <div class="footer-info">
+            <p style="color: #888; margin-bottom: 10px;">Atención personalizada y pedidos especiales:</p>
+            <a href="tel:+523411163548" class="footer-phone">
+                <i class="fas fa-phone-alt"></i> 341 116 3548
+            </a>
+            <a href="tel:+523411725513" class="footer-phone">
+                <i class="fas fa-phone-alt"></i> 341 172 5513
+            </a>
+        </div>
+        <div class="copyright">
+            &copy; 2024 El Tequilero Shop. Todos los derechos reservados.
+        </div>
+    </footer>
+    <script>
+        // --- DATOS DEL PRODUCTO ---
+        const products = [
+            {
+                id: 1,
+                nombre: "1800 Cristalino",
+                tipo: "Tequila",
+                precio: 670,
+                capacidad: "700ml",
+                detalle_extra: "Agave Azul",
+                imagen: "prod_1.png"
+            },
+            {
+                id: 2,
+                nombre: "Maestro Dobel Diamante",
+                tipo: "Tequila",
+                precio: 630,
+                capacidad: "700ml",
+                detalle_extra: "Multiproceso",
+                imagen: "prod_2.png"
+            },
+            {
+                id: 3,
+                nombre: "Don Julio 70",
+                tipo: "Tequila",
+                precio: 780,
+                capacidad: "700ml",
+                detalle_extra: "Añejo Cristalino",
+                imagen: "prod_3.png"
+            },
+            {
+                id: 4,
+                nombre: "Don Julio Reposado",
+                tipo: "Tequila",
+                precio: 610,
+                capacidad: "700ml",
+                detalle_extra: "Reposado en roble",
+                imagen: "prod_4.png"
+            },
+            {
+                id: 5,
+                nombre: "Herradura Ultra",
+                tipo: "Tequila",
+                precio: 720,
+                capacidad: "700ml",
+                detalle_extra: "Suavidad excepcional",
+                imagen: "prod_5.png"
+            },
+            {
+                id: 6,
+                nombre: "Jose Cuervo Trad. Cristalino",
+                tipo: "Tequila",
+                precio: 490,
+                capacidad: "700ml",
+                detalle_extra: "Filtrado en frío",
+                imagen: "prod_6.png"
+            },
+            {
+                id: 7,
+                nombre: "Jose Cuervo Trad. Plata",
+                tipo: "Tequila",
+                precio: 450,
+                capacidad: "695ml",
+                detalle_extra: "Plata puro",
+                imagen: "prod_7.png"
+            },
+            {
+                id: 8,
+                nombre: "Gran Centenario Plata",
+                tipo: "Tequila",
+                precio: 380,
+                capacidad: "700ml",
+                detalle_extra: "Selección suave",
+                imagen: "prod_8.png"
+            },
+            {
+                id: 9,
+                nombre: "Gran Centenario Reposado",
+                tipo: "Tequila",
+                precio: 380,
+                capacidad: "700ml",
+                detalle_extra: "Reposado 6 meses",
+                imagen: "prod_9.png"
+            },
+            {
+                id: 10,
+                nombre: "Buchanan's 12",
+                tipo: "Whisky",
+                precio: 820,
+                capacidad: "750ml",
+                detalle_extra: "12 años de añejamiento",
+                imagen: "prod_10.png"
+            },
+            {
+                id: 11,
+                nombre: "Buchanan's Two Souls",
+                tipo: "Whisky",
+                precio: 860,
+                capacidad: "750ml",
+                detalle_extra: "Terminado en barricas Tequila",
+                imagen: "prod_11.png"
+            },
+            {
+                id: 12,
+                nombre: "1800 Cristalino Magnum",
+                tipo: "Tequila",
+                precio: 1450,
+                capacidad: "1.75L",
+                detalle_extra: "Edición Gran Formato",
+                imagen: "prod_12.png"
+            },
+            {
+                id: 13,
+                nombre: "Maestro Dobel Magnum",
+                tipo: "Tequila",
+                precio: 1400,
+                capacidad: "1.75L",
+                detalle_extra: "Edición Gran Formato",
+                imagen: "prod_13.png"
+            }
+        ];
+        // --- ESTADO DEL CARRITO ---
+        let cart = [];
+        // --- FUNCIONES ---
+        const formatter = new Intl.NumberFormat('es-MX', {
+            style: 'currency',
+            currency: 'MXN',
+            minimumFractionDigits: 0
+        });
+        // 1. Renderizar Productos
+        function renderProducts(filter = 'all') {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+            const filteredData = filter === 'all'
+                ? products
+                : products.filter(p => p.tipo === filter);
+            filteredData.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-category">${product.tipo}</div>
+                    <div class="product-image-container">
+                        <img src="${product.imagen}" alt="${product.nombre}" class="product-img" onerror="this.src='https://cdn-icons-png.flaticon.com/512/920/920539.png'">
+                    </div>
+                    <div>
+                        <h3 class="product-title">${product.nombre}</h3>
+                        <p class="product-detail">${product.detalle_extra}</p>
+                        <div class="product-meta">
+                            <span><i class="fas fa-wine-bottle"></i> ${product.capacidad}</span>
+                        </div>
+                        <div class="price">${formatter.format(product.precio)}</div>
+                        <button class="add-btn" onclick="addToCart(${product.id})">
+                            Agregar <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        function filterProducts(category) {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderProducts(category);
+        }
+        // 2. Lógica del Carrito
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const existingItem = cart.find(item => item.id === id);
+            if (existingItem) {
+                existingItem.qty++;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            updateCartUI();
+            showToast(product.nombre);
+            const sidebar = document.getElementById('cart-sidebar');
+            if (!sidebar.classList.contains('open')) {
+                toggleCart();
+            }
+        }
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCartUI();
+        }
+        function updateCartUI() {
+            const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+            const counterElement = document.getElementById('cart-count');
+            counterElement.innerText = totalQty;
+            counterElement.style.transform = "scale(1.5)";
+            setTimeout(() => counterElement.style.transform = "scale(1)", 200);
+            const cartContainer = document.getElementById('cart-items-container');
+            const totalElement = document.getElementById('cart-total-price');
+            cartContainer.innerHTML = '';
+            let totalPrice = 0;
+            if (cart.length === 0) {
+                cartContainer.innerHTML = '<p style="text-align:center; color:#555; margin-top: 2rem;">Tu carrito está vacío</p>';
+            } else {
+                cart.forEach(item => {
+                    totalPrice += item.precio * item.qty;
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'cart-item';
+                    itemDiv.innerHTML = `
+                        <img src="${item.imagen}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/920/920539.png'">
+                        <div class="cart-item-details">
+                            <div class="cart-item-title">${item.nombre}</div>
+                            <div style="font-size:0.8rem; color:#888;">Cant: ${item.qty}</div>
+                            <div class="cart-item-price">${formatter.format(item.precio * item.qty)}</div>
+                            <div class="cart-item-remove" onclick="removeFromCart(${item.id})">Eliminar</div>
+                        </div>
+                    `;
+                    cartContainer.appendChild(itemDiv);
+                });
+            }
+            totalElement.innerText = formatter.format(totalPrice);
+        }
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('open');
+        }
+        function showToast(productName) {
+            const toast = document.getElementById("toast");
+            toast.innerHTML = `<i class="fas fa-glass-whiskey"></i> ${productName} agregado`;
+            toast.className = "show";
+            setTimeout(function () { toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+
+
+        // --- FUNCIÓN DE CHECKOUT A WHATSAPP (NUEVA) ---
+        function checkout(phoneNumber) {
+            if (cart.length === 0) {
+                alert("Tu carrito está vacío. Agrega productos para ordenar.");
+                return;
+            }
+
+            let message = "Hola *El Tequilero Shop*, me gustaría realizar el siguiente pedido:\n\n";
+            let totalPrice = 0;
+
+            cart.forEach(item => {
+                const subtotal = item.precio * item.qty;
+                totalPrice += subtotal;
+                message += `▪ ${item.qty}x ${item.nombre} - ${formatter.format(subtotal)} \n`;
+            });
+
+            message += `\n * TOTAL: ${formatter.format(totalPrice)}* `;
+            message += "\n\nQuedo pendiente de los datos para el pago y entrega.";
+
+            const url = `https://wa.me/52${phoneNumber}?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+        });
+    </script>
+</body>
+
+</html>
